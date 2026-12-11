@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Choose Your Own Adventure - A mysterious forest interactive story built with HTML5, CSS3, and Bootstrap 5.3.">
+  <title>Choose Your Own Adventure</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/jpeg" href="images/adventure.jpg">
+
+  <!-- Bootstrap 5.3 CSS CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Internal CSS3 Stylesheet -->
+  <style>
+    /* ==========================================================
+       Choose Your Own Adventure - Single-File HTML5 & CSS3
+       Syllabus Topics: Selectors, Box Model, Flexbox, Media
+       Queries, Pseudo-classes (:hover, :target), Pseudo-elements
+       (::before, ::after), Transforms, Transitions & Animations
+       ========================================================== */
+
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Keyframe animations */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Base page styling */
+    body {
+      background-color: #f4efe6; /* Cream/beige background */
+      color: #2f2f2f;
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.7;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    h1, h2, h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      color: #3a2e25; /* Dark brown headings */
+    }
+
+    /* Navigation bar using Flexbox */
+    .site-navbar {
+      background-color: #2d5a3c; /* Dark forest green */
+      border-bottom: 3px solid #21442d;
+      padding-top: 12px;
+      padding-bottom: 12px;
+    }
+
+    .nav-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .site-navbar .navbar-brand {
+      color: #ffffff;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.3rem;
+      text-decoration: none;
+      transition: color 0.25s ease;
+    }
+
+    .site-navbar .navbar-brand:hover {
+      color: #e6dcc8;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .site-navbar .nav-link {
+      color: #e6dcc8;
+      font-size: 0.98rem;
+      padding: 6px 12px;
+      border-radius: 4px;
+      text-decoration: none;
+      transition: color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .site-navbar .nav-link:hover,
+    .site-navbar .nav-link:focus {
+      color: #ffffff;
+      background-color: #21442d;
+    }
+
+    /* Main content area */
+    .main-content {
+      flex: 1;
+      padding-top: 32px;
+      padding-bottom: 40px;
+    }
+
+    /* ==========================================================
+       CSS-Only Page Switching (One Page Visible at a Time)
+       All pages are hidden by default; #home is shown initially.
+       When any earlier .story-page matches :target, it displays
+       and hides #home using the general sibling (~) selector.
+       ========================================================== */
+    .story-page {
+      display: none;
+      scroll-margin-top: 24px;
+    }
+
+    #home {
+      display: block;
+    }
+
+    .story-page:target {
+      display: block;
+    }
+
+    .story-page:target ~ #home {
+      display: none;
+    }
+
+    /* Story card styling */
+    .story-card {
+      background-color: #ffffff; /* White content section */
+      border: 1px solid #d6cbb9;
+      border-radius: 6px;
+      animation: slideUp 0.35s ease-out;
+    }
+
+    /* Solid border accents for the three endings */
+    .ending-happy {
+      border-top: 5px solid #2d5a3c;
+    }
+
+    .ending-mystery {
+      border-top: 5px solid #6b5438;
+    }
+
+    .ending-bad {
+      border-top: 5px solid #8b3a3a;
+    }
+
+    /* Chapter label using ::before and ::after pseudo-elements */
+    .chapter-label {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #2d5a3c;
+      margin-bottom: 8px;
+    }
+
+    .chapter-label::before {
+      content: "[ ";
+    }
+
+    .chapter-label::after {
+      content: " ]";
+    }
+
+    .ending-mystery .chapter-label {
+      color: #6b5438;
+    }
+
+    .ending-bad .chapter-label {
+      color: #8b3a3a;
+    }
+
+    .story-text {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.08rem;
+      color: #333333;
+    }
+
+    /* Image container with subtle hover zoom */
+    .image-frame {
+      overflow: hidden;
+      border: 1px solid #d6cbb9;
+      border-radius: 4px;
+      background-color: #ebe3d5;
+    }
+
+    .story-image {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .image-frame:hover .story-image {
+      transform: scale(1.04);
+    }
+
+    /* Choices container */
+    .choices-box {
+      background-color: #faf7f2;
+      border: 1px solid #e2d9c8;
+      border-radius: 4px;
+      padding: 20px;
+    }
+
+    .choices-heading {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #3a2e25;
+      margin-bottom: 14px;
+    }
+
+    /* Custom Bootstrap buttons (square-ish corners, solid colors) */
+    .btn-adventure {
+      background-color: #2d5a3c;
+      border: 1px solid #21442d;
+      color: #ffffff;
+      border-radius: 4px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: background-color 0.3s ease, transform 0.25s ease;
+    }
+
+    .btn-adventure:hover,
+    .btn-adventure:focus {
+      background-color: #21442d;
+      border-color: #193422;
+      color: #ffffff;
+      transform: scale(1.03);
+    }
+
+    .btn-secondary-path {
+      background-color: #6b5b4b;
+      border: 1px solid #53463a;
+      color: #ffffff;
+      border-radius: 4px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      transition: background-color 0.3s ease, transform 0.25s ease;
+    }
+
+    .btn-secondary-path:hover,
+    .btn-secondary-path:focus {
+      background-color: #53463a;
+      border-color: #3f352b;
+      color: #ffffff;
+      transform: scale(1.03);
+    }
+
+    /* Footer */
+    .site-footer {
+      background-color: #e9e1d2;
+      border-top: 1px solid #d6cbb9;
+      color: #4a3f35;
+      font-size: 0.9rem;
+      padding: 14px 0;
+    }
+
+    /* Media query for mobile screens */
+    @media (max-width: 768px) {
+      .site-navbar .navbar-brand {
+        font-size: 1.15rem;
+      }
+
+      .story-text {
+        font-size: 1rem;
+      }
+
+      .story-image {
+        max-height: 240px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Semantic Header & Navigation Bar -->
+  <header>
+    <nav class="navbar site-navbar" aria-label="Main Navigation">
+      <div class="container nav-wrapper">
+        <a class="navbar-brand fw-bold" href="#home">Choose Your Own Adventure</a>
+        <ul class="nav-links">
+          <li><a class="nav-link" href="#home">Home</a></li>
+          <li><a class="nav-link" href="#introduction">Start Story</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content: Each <section class="story-page"> behaves like a separate page -->
+  <main class="main-content">
+    <div class="container">
+
+      <!-- PAGE 2: INTRODUCTION -->
+      <section id="introduction" class="story-page">
+        <div class="row justify-content-center">
+          <div class="col-lg-9 col-md-10">
+            <article class="card story-card p-4 p-md-5">
+              <div class="card-body p-0">
+                <span class="chapter-label">Chapter 1: Awakening</span>
+                <h1 class="mb-3">Lost in the Mysterious Forest</h1>
+
+                <div class="image-frame mb-4">
+                  <img src="images/forest.jpg" alt="Two diverging paths inside a misty forest at sunset" class="img-fluid story-image">
+                </div>
+
+                <p class="story-text">
+                  You wake up in the middle of a mysterious forest. You have no idea how you got there.
+                  The air feels cool and quiet, and tall pine trees stretch above your head.
+                </p>
+                <p class="story-text mb-4">
+                  The sun is slowly setting, casting long shadows across the ground, and you notice two
+                  different paths ahead. To the left, a narrow dirt trail winds deeper into the woods.
+                  To the right, you can see the roof of an old wooden house through the trees.
+                </p>
+
+                <div class="choices-box">
+                  <h2 class="choices-heading">What will you do?</h2>
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <a href="#forest-path" class="btn btn-adventure w-100">Follow the forest path</a>
+                    </div>
+                    <div class="col-md-6">
+                      <a href="#old-house" class="btn btn-secondary-path w-100">Walk towards the old house</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: FOREST PATH -->
+      <section id="forest-path" class="story-page">
+        <div class="row justify-content-center">
+          <div class="col-lg-9 col-md-10">
+            <article class="card story-card p-4 p-md-5">
+              <div class="card-body p-0">
+                <span class="chapter-label">Chapter 2: Into the Woods</span>
+                <h1 class="mb-3">The Fork in the Forest Path</h1>
+
+                <div class="image-frame mb-4">
+                  <img src="images/forest.jpg" alt="A winding forest trail surrounded by tall trees" class="img-fluid story-image">
+                </div>
+
+                <p class="story-text">
+                  You decide to follow the forest path, stepping carefully over fallen branches and
+                  thick moss. After walking for several minutes, the trees begin to thin out near a
+                  rocky hillside.
+                </p>
+                <p class="story-text mb-4">
+                  In the distance, you hear the steady sound of rushing water from a river. Beside the
+                  hillside, hidden behind heavy vines, you also spot the entrance to a dark cave.
+                  Both places might hold clues to help you escape.
+                </p>
+
+                <div class="choices-box">
+                  <h2 class="choices-heading">Choose your next direction:</h2>
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <a href="#river" class="btn btn-adventure w-100">Follow the river</a>
+                    </div>
+                    <div class="col-md-6">
+                      <a href="#cave" class="btn btn-secondary-path w-100">Enter the cave</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: OLD HOUSE -->
+      <section id="old-house" class="story-page">
+        <div class="row justify-content-center">
+          <div class="col-lg-9 col-md-10">
+            <article class="card story-card p-4 p-md-5">
+              <div class="card-body p-0">
+                <span class="chapter-label">Chapter 2: The Abandoned Cabin</span>
+                <h1 class="mb-3">Inside the Old Wooden House</h1>
+
+                <div class="image-frame mb-4">
+                  <img src="images/old-house.jpg" alt="An abandoned wooden house covered in forest vines" class="img-fluid story-image">
+                </div>
+
+                <p class="story-text">
+                  You walk up the creaking wooden steps and push open the front door of the abandoned
+                  house. Dust floats in the dim evening light, and old furniture sits covered in cobwebs.
+                </p>
+                <p class="story-text mb-4">
+                  On a small desk near the window, you notice a strange leather-bound diary lying open.
+                  Its pages are filled with handwritten notes and sketches of the surrounding woods.
+                  Part of you wants to read it, while another part warns you to hurry back outside before
+                  it gets completely dark.
+                </p>
+
+                <div class="choices-box">
+                  <h2 class="choices-heading">What will you do next?</h2>
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <a href="#mystery-ending" class="btn btn-adventure w-100">Read the diary</a>
+                    </div>
+                    <div class="col-md-6">
+                      <a href="#forest-path" class="btn btn-secondary-path w-100">Leave the house and return to the forest</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 5: RIVER -->
+      <section id="river" class="story-page">
+        <div class="row justify-content-center">
+          <div class="col-lg-9 col-md-10">
+            <article class="card story-card p-4 p-md-5">
+              <div class="card-body p-0">
+                <span class="chapter-label">Chapter 3: By the Water</span>
+                <h1 class="mb-3">The Broken Wooden Bridge</h1>
+
+                <div class="image-frame mb-4">
+                  <img src="images/river.jpg" alt="A clear forest river with a weathered broken wooden bridge" class="img-fluid story-image">
+                </div>
+
+                <p class="story-text">
+                  Following the sound of rushing water leads you to a wide, clear river cutting through
+                  the forest. Across the water, the trees appear thinner, and you think you can see the
+                  faint glow of distant road lights.
+                </p>
+                <p class="story-text mb-4">
+                  Right in front of you stands an old wooden bridge. Several planks are missing, and the
+                  wood looks worn, though the main ropes still seem strong enough to hold your weight.
+                  Alternatively, you could stay on this side and follow the riverbank deeper downstream.
+                </p>
+
+                <div class="choices-box">
+                  <h2 class="choices-heading">How will you proceed?</h2>
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <a href="#happy-ending" class="btn btn-adventure w-100">Carefully cross the bridge</a>
+                    </div>
+                    <div class="col-md-6">
+                      <a href="#mystery-ending" class="btn btn-secondary-path w-100">Follow the riverbank</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 6: CAVE -->
+      <section id="cave" class="story-page">
+        <div class="row justify-content-center">
+          <div class="col-lg-9 col-md-10">
+            <article class="card story-card p-4 p-md-5">
+              <div class="card-body p-0">
+                <span class="chapter-label">Chapter 3: Beneath the Hill</span>
+                <h1 class="mb-3">Strange Markings in the Cave</h1>
+
+                <div class="image-frame mb-4">
+                  <img src="images/cave.jpg" alt="Entrance of a dark rocky cave with carved symbols on the walls" class="img-fluid story-image">
+                </div>
+
+                <p class="story-text">
+                  You step inside the dark cave, letting your eyes adjust to the dim light near the
+                  entrance. The air is cold and damp, and your footsteps echo softly against the stone.
+                </p>
+                <p class="story-text mb-4">
+                  As you look closer at the rocky walls, you notice strange geometric markings carved
+                  deep into the stone. They seem to point further into a narrow tunnel that slopes
+                  downward into complete darkness. You wonder whether the tunnel leads to another exit
+                  or if it is safer to turn back.
+                </p>
+
+                <div class="choices-box">
+                  <h2 class="choices-heading">Make your decision:</h2>
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <a href="#bad-ending" class="btn btn-adventure w-100">Explore deeper</a>
+                    </div>
+                    <div class="col-md-6">
+                      <a href="#forest-path" class="btn btn-secondary-path w-100">Return to the forest</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 7: HAPPY ENDING -->
+      <section id="happy-ending" class="story-page">
+        <div class="row justify-content-center">
+          <div class="col-lg-9 col-md-10">
+            <article class="card story-card ending-happy p-4 p-md-5">
+              <div class="card-body p-0">
+                <span class="chapter-label">Happy Ending</span>
+                <h1 class="mb-3">Safe Escape from the Forest</h1>
+
+                <div class="image-frame mb-4">
+                  <img src="images/adventure.jpg" alt="A clear path leading out of the forest into warm light" class="img-fluid story-image">
+                </div>
+
+                <p class="story-text">
+                  Taking one slow step at a time, you carefully cross the broken wooden bridge,
+                  holding tightly to the side ropes whenever a plank creaks beneath your feet.
+                </p>
+                <p class="story-text mb-4">
+                  On the far side of the river, you find a well-marked trail leading straight out of
+                  the trees. Within minutes, you reach a quiet country road just as the last light of
+                  sunset fades. You have escaped the mysterious forest safely!
+                </p>
+
+                <div class="choices-box text-center">
+                  <p class="mb-3 fw-semibold">Congratulations! You reached the Happy Ending.</p>
+                  <a href="#home" class="btn btn-adventure">Play Again</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 8: MYSTERY ENDING -->
+      <section id="mystery-ending" class="story-page">
+        <div class="row justify-content-center">
+          <div class="col-lg-9 col-md-10">
+            <article class="card story-card ending-mystery p-4 p-md-5">
+              <div class="card-body p-0">
+                <span class="chapter-label">Mystery Ending</span>
+                <h1 class="mb-3">The Hidden Secret of the Forest</h1>
+
+                <div class="image-frame mb-4">
+                  <img src="images/old-house.jpg" alt="A mysterious old cabin hidden deep inside the forest" class="img-fluid story-image">
+                </div>
+
+                <p class="story-text">
+                  Your curiosity leads you to an unexpected discovery. Hidden behind the quiet trees
+                  and forgotten paths lies proof that this forest is no ordinary woodland—it was once
+                  a secret sanctuary built by explorers centuries ago to protect a hidden map of lost
+                  landmarks.
+                </p>
+                <p class="story-text mb-4">
+                  As twilight settles in, you realize that the clues you found—from ancient symbols to
+                  forgotten journals—are only the beginning of a much larger story. You may not have
+                  found the main road yet, but you have uncovered a secret very few people know exists.
+                </p>
+
+                <div class="choices-box text-center">
+                  <p class="mb-3 fw-semibold">You discovered the Mystery Ending! Try another path to see what else happens.</p>
+                  <a href="#home" class="btn btn-adventure">Play Again</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 9: BAD ENDING -->
+      <section id="bad-ending" class="story-page">
+        <div class="row justify-content-center">
+          <div class="col-lg-9 col-md-10">
+            <article class="card story-card ending-bad p-4 p-md-5">
+              <div class="card-body p-0">
+                <span class="chapter-label">Bad Ending</span>
+                <h1 class="mb-3">Trapped in the Darkness</h1>
+
+                <div class="image-frame mb-4">
+                  <img src="images/cave.jpg" alt="A dark forest cave entrance fading into shadow" class="img-fluid story-image">
+                </div>
+
+                <p class="story-text">
+                  You decide to explore deeper into the narrow tunnel, following the strange carvings
+                  until the light from the cave entrance completely disappears behind you.
+                </p>
+                <p class="story-text mb-4">
+                  Suddenly, loose rocks shift above the passage and block the way back. When you finally
+                  manage to squeeze out through a side crevice hours later, night has fallen and thick
+                  fog covers the trees. Without any landmarks in sight, you are trapped inside the
+                  forest until morning.
+                </p>
+
+                <div class="choices-box text-center">
+                  <p class="mb-3 fw-semibold">Oh no! That choice led to the Bad Ending.</p>
+                  <a href="#home" class="btn btn-secondary-path">Try Again</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 1: HOME PAGE (Placed last in HTML so pure CSS :target ~ #home hides it when another page is active) -->
+      <section id="home" class="story-page">
+        <div class="row justify-content-center">
+          <div class="col-lg-9 col-md-10">
+            <article class="card story-card p-4 p-md-5">
+              <div class="card-body p-0">
+                <span class="chapter-label">Interactive Story Project</span>
+                <h1 class="mb-3">Welcome to Choose Your Own Adventure</h1>
+                <p class="story-text mb-4">
+                  Step into a quiet, mysterious forest where every decision changes your fate.
+                  In this interactive story, you play as the main character trying to find a way out
+                  before night falls. Choose carefully, explore different paths, and discover one of
+                  three unique endings.
+                </p>
+
+                <div class="image-frame mb-4">
+                  <img src="images/adventure.jpg" alt="A sunlit dirt trail entering a mysterious forest" class="img-fluid story-image">
+                </div>
+
+                <div class="row g-3 mb-4">
+                  <div class="col-md-4">
+                    <div class="choices-box h-100">
+                      <h2 class="h6 fw-bold mb-1">Make Decisions</h2>
+                      <p class="mb-0 small">Pick between different paths and see where each choice leads.</p>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="choices-box h-100">
+                      <h2 class="h6 fw-bold mb-1">Explore Locations</h2>
+                      <p class="mb-0 small">Visit a forest trail, an old wooden house, a river, and a dark cave.</p>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="choices-box h-100">
+                      <h2 class="h6 fw-bold mb-1">Three Endings</h2>
+                      <p class="mb-0 small">Reach a Happy Ending, a Mystery Ending, or a Bad Ending.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="text-center mt-4">
+                  <a href="#introduction" class="btn btn-adventure btn-lg">Start Adventure</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Semantic Footer -->
+  <footer class="site-footer text-center">
+    <div class="container">
+      <p class="mb-0">Choose Your Own Adventure &mdash; First-Year Engineering Web Project</p>
+    </div>
+  </footer>
+
+</body>
+</html>
